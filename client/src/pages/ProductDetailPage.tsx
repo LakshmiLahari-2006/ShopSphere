@@ -159,25 +159,6 @@ export const ProductDetailPage: React.FC = () => {
   const handleAddToCart = () => {
     if (isOutOfStock) return;
     const cartProduct = getProductForCart();
-    if (!user) {
-      try {
-        sessionStorage.setItem(
-          "shopsphere_pending_cart_item",
-          JSON.stringify({
-            product: cartProduct,
-            quantity,
-            selectedColor,
-            selectedSize,
-          })
-        );
-      } catch (err) {}
-      navigate(
-        `/login?redirect=${encodeURIComponent(
-          window.location.pathname + window.location.search
-        )}&reason=cart`
-      );
-      return;
-    }
     addItem(cartProduct, quantity, selectedColor, selectedSize);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 2000);
@@ -186,23 +167,8 @@ export const ProductDetailPage: React.FC = () => {
   const handleBuyNow = () => {
     if (isOutOfStock) return;
     const cartProduct = getProductForCart();
-    if (!user) {
-      try {
-        sessionStorage.setItem(
-          "shopsphere_pending_cart_item",
-          JSON.stringify({
-            product: cartProduct,
-            quantity,
-            selectedColor,
-            selectedSize,
-          })
-        );
-      } catch (err) {}
-      navigate(`/login?redirect=${encodeURIComponent("/checkout")}&reason=cart`);
-      return;
-    }
     addItem(cartProduct, quantity, selectedColor, selectedSize);
-    navigate("/checkout");
+    navigate(user ? "/checkout" : "/login?redirect=/checkout");
   };
 
   const handleDeliveryCheck = (e: React.FormEvent) => {
@@ -258,6 +224,8 @@ export const ProductDetailPage: React.FC = () => {
             productName={product.name}
             category={product.category}
             subcategory={product.subcategory}
+            product={product}
+            selectedColor={selectedColor}
           />
         </div>
 
@@ -278,11 +246,17 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Rating Stars & Reviews link */}
             <div className="flex items-center gap-3 mt-2.5">
-              <RatingStars
-                rating={product.rating}
-                reviewsCount={product.reviewsCount}
-                size="md"
-              />
+              <a
+                href="#customer-reviews"
+                className="hover:opacity-80 transition-opacity"
+                title="Jump to customer reviews"
+              >
+                <RatingStars
+                  rating={product.rating}
+                  reviewsCount={product.reviewsCount}
+                  size="md"
+                />
+              </a>
               <span className="text-slate-300">|</span>
               <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
@@ -524,7 +498,9 @@ export const ProductDetailPage: React.FC = () => {
       )}
 
       {/* Customer Reviews & Breakdown Section */}
-      <ReviewSection product={product} />
+      <div id="customer-reviews" className="scroll-mt-24">
+        <ReviewSection product={product} />
+      </div>
 
       {/* Similar / Related Products Carousel */}
       {relatedProducts.length > 0 && (

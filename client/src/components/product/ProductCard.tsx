@@ -23,7 +23,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const { toggleWishlist, isInWishlist } = useWishlistStore();
   const user = useAuthStore((s) => s.user);
 
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isAdded, setIsAdded] = useState(false);
 
   const inWishlist = isInWishlist(product.id);
@@ -34,26 +33,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     e.preventDefault();
     e.stopPropagation();
     if (isOutOfStock) return;
-
-    if (!user) {
-      try {
-        sessionStorage.setItem(
-          "shopsphere_pending_cart_item",
-          JSON.stringify({
-            product,
-            quantity: 1,
-            selectedColor: product.colors?.[0],
-            selectedSize: product.sizes?.[0],
-          })
-        );
-      } catch (err) {}
-      navigate(
-        `/login?redirect=${encodeURIComponent(
-          window.location.pathname + window.location.search
-        )}&reason=cart`
-      );
-      return;
-    }
 
     addItem(product, 1, product.colors?.[0], product.sizes?.[0]);
     setIsAdded(true);
@@ -89,7 +68,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="w-full sm:w-48 h-48 sm:h-44 shrink-0 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 relative block p-2"
         >
           <ImageWithFallback
-            src={product.images[activeImageIndex] || product.thumbnail || product.images[0]}
+            src={product.thumbnail || product.images[0]}
             alt={product.name}
             category={product.category}
             subcategory={product.subcategory}
@@ -226,7 +205,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         className="w-full aspect-square rounded-xl overflow-hidden bg-slate-50 border border-slate-100 relative block mb-3 p-2"
       >
         <ImageWithFallback
-          src={product.images[activeImageIndex] || product.thumbnail || product.images[0]}
+          src={product.thumbnail || product.images[0]}
           alt={product.name}
           category={product.category}
           subcategory={product.subcategory}
@@ -236,27 +215,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           fallbackText={product.name}
         />
 
-        {/* Thumbnail switcher indicators if product has 2+ images */}
-        {product.images.length > 1 && (
-          <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-            {product.images.slice(0, 4).map((_, idx) => (
-              <button
-                key={idx}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setActiveImageIndex(idx);
-                }}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  activeImageIndex === idx
-                    ? "bg-indigo-600 w-4"
-                    : "bg-white/80 hover:bg-white shadow"
-                }`}
-                aria-label={`View image ${idx + 1}`}
-              />
-            ))}
-          </div>
-        )}
+        {/* Live Demo Badge & Unique Image cue */}
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between z-10 pointer-events-none">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-sm text-white text-[9px] font-bold shadow">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+            Live Demo
+          </span>
+        </div>
       </Link>
 
       {/* Info */}
@@ -304,12 +269,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Add to Cart CTA Button */}
-      <div className="mt-3 pt-2 border-t border-slate-100">
+      {/* Add to Cart & Quick Buy CTA Buttons */}
+      <div className="mt-3 pt-2 border-t border-slate-100 flex gap-1.5">
         <button
           onClick={handleAddToCart}
           disabled={isOutOfStock}
-          className={`w-full py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm ${
+          className={`flex-1 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm ${
             isOutOfStock
               ? "bg-slate-100 text-slate-400 cursor-not-allowed"
               : isAdded
@@ -319,18 +284,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         >
           {isAdded ? (
             <>
-              <Check className="w-4 h-4" />
-              <span>Added to Cart!</span>
+              <Check className="w-3.5 h-3.5" />
+              <span>Added!</span>
             </>
           ) : isOutOfStock ? (
             <span>Out of Stock</span>
           ) : (
             <>
-              <ShoppingCart className="w-4 h-4" />
+              <ShoppingCart className="w-3.5 h-3.5" />
               <span>Add to Cart</span>
             </>
           )}
         </button>
+
+        {!isOutOfStock && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addItem(product, 1, product.colors?.[0], product.sizes?.[0]);
+              navigate(user ? "/checkout" : "/login?redirect=/checkout");
+            }}
+            className="px-3 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1 transition-all active:scale-98"
+            title="Buy Now"
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+            <span className="hidden sm:inline">Buy</span>
+          </button>
+        )}
       </div>
     </div>
   );

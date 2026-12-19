@@ -27,23 +27,6 @@ export const FrequentlyBoughtTogether: React.FC<FrequentlyBoughtTogetherProps> =
   const savings = originalBundleTotal - bundleTotal;
 
   const handleAddBundle = () => {
-    if (!user) {
-      try {
-        sessionStorage.setItem(
-          "shopsphere_pending_cart_item",
-          JSON.stringify({
-            product: mainProduct,
-            quantity: 1,
-          })
-        );
-      } catch (err) {}
-      navigate(
-        `/login?redirect=${encodeURIComponent(
-          window.location.pathname + window.location.search
-        )}&reason=cart`
-      );
-      return;
-    }
     addItem(mainProduct, 1);
     if (includeCompanion) {
       addItem(companionProduct, 1);

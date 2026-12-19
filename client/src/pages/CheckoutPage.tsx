@@ -38,7 +38,9 @@ export const CheckoutPage: React.FC = () => {
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
   const [deliverySpeed, setDeliverySpeed] = useState<"standard" | "express">("standard");
-  const [paymentMethod, setPaymentMethod] = useState<"demo" | "upi" | "card" | "netbanking" | "cod">("demo");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "demo" | "upi" | "card" | "netbanking" | "emi" | "wallet" | "cod"
+  >("demo");
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
@@ -143,7 +145,18 @@ export const CheckoutPage: React.FC = () => {
             <div className="flex justify-between text-xs sm:text-sm">
               <span className="text-slate-500">Total Paid</span>
               <span className="font-bold text-slate-900">
-                ₹{createdOrder.total.toLocaleString("en-IN")} via {createdOrder.paymentMethod.toUpperCase()}
+                ₹{createdOrder.total.toLocaleString("en-IN")} via{" "}
+                {createdOrder.paymentMethod === "emi"
+                  ? "NO-COST EMI"
+                  : createdOrder.paymentMethod === "wallet"
+                  ? "WALLET / PAY LATER"
+                  : createdOrder.paymentMethod === "netbanking"
+                  ? "NET BANKING"
+                  : createdOrder.paymentMethod === "cod"
+                  ? "CASH ON DELIVERY"
+                  : createdOrder.paymentMethod === "demo"
+                  ? "EXPRESS 1-CLICK PAY"
+                  : createdOrder.paymentMethod.toUpperCase()}
               </span>
             </div>
             <div className="flex justify-between text-xs sm:text-sm">

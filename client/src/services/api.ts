@@ -100,8 +100,19 @@ export const reviewApi = {
   getProductReviews: (productId: string) =>
     api.get<{ reviews: Review[] }>(`/reviews/product/${productId}`).then((r) => r.data),
 
-  submitReview: (reviewData: { productId: string; rating: number; title: string; comment: string }) =>
+  submitReview: (reviewData: {
+    productId: string;
+    rating: number;
+    title: string;
+    comment: string;
+    pros?: string[];
+    variantLabel?: string;
+    city?: string;
+  }) =>
     api.post<{ review: Review }>("/reviews", reviewData).then((r) => r.data),
+
+  markHelpful: (reviewId: string) =>
+    api.post<{ success: boolean; delta: number }>(`/reviews/${reviewId}/helpful`).then((r) => r.data),
 };
 
 // --- Coupon APIs ---

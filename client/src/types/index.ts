@@ -189,7 +189,7 @@ export interface Order {
   couponCode?: string;
   couponDiscount: number;
   total: number;
-  paymentMethod: "cod" | "upi" | "card" | "netbanking" | "demo";
+  paymentMethod: "cod" | "upi" | "card" | "netbanking" | "emi" | "wallet" | "demo";
   paymentStatus: "Paid" | "Pending" | "Refunded";
   orderStatus: OrderStatus;
   estimatedDelivery: string;
@@ -210,6 +210,9 @@ export interface Review {
   isVerifiedPurchase: boolean;
   helpfulVotes: number;
   createdAt: string;
+  pros?: string[];
+  city?: string;
+  variantLabel?: string;
 }
 
 export interface Coupon {

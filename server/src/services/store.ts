@@ -12,6 +12,7 @@ import { generate1100Catalog } from "../scripts/generate1100Products.js";
 import { ALL_BRANDS, CATEGORY_BRANDS } from "../data/brands.js";
 import { Brand } from "../models/Brand.js";
 import { sanitizeProduct } from "./imageSafety.js";
+import { getSeededReviewsForProduct } from "./reviewGenerator.js";
 
 const DATA_DIR = fs.existsSync(path.resolve(process.cwd(), "data"))
   ? path.resolve(process.cwd(), "data")
@@ -39,6 +40,7 @@ export class DataStore {
     coupons: [],
   };
   private passwordResetCodes: Map<string, { code: string; expiresAt: number }> = new Map();
+  private helpfulBoosts: Map<string, number> = new Map();
 
   // Fast In-Memory Index Maps for High-Performance Querying
   private productsById: Map<string, Product> = new Map();
@@ -891,7 +893,29 @@ export class DataStore {
 
   // --- Reviews ---
   public getReviewsByProductId(productId: string): Review[] {
-    return this.data.reviews.filter((r) => r.productId === productId);
+    const storedReviews = this.data.reviews.filter((r) => r.productId === productId);
+    const prod = this.productsById.get(productId) || this.data.products.find((p) => p.id === productId || p.slug === productId);
+    const seededReviews = prod ? getSeededReviewsForProduct(prod) : [];
+
+    // Combine user-submitted reviews first, then deterministic product-aware reviews
+    const merged = [...storedReviews, ...seededReviews].map((r) => ({
+      ...r,
+      helpfulVotes: (r.helpfulVotes || 0) + (this.helpfulBoosts.get(r.id) || 0),
+    }));
+
+    return merged;
+  }
+
+  public markReviewHelpful(reviewId: string): number {
+    const stored = this.data.reviews.find((r) => r.id === reviewId);
+    if (stored) {
+      stored.helpfulVotes = (stored.helpfulVotes || 0) + 1;
+      this.persist();
+      return stored.helpfulVotes;
+    }
+    const nextBoost = (this.helpfulBoosts.get(reviewId) || 0) + 1;
+    this.helpfulBoosts.set(reviewId, nextBoost);
+    return nextBoost;
   }
 
   public addReview(review: Omit<Review, "id" | "createdAt" | "helpfulVotes">): Review {
@@ -903,13 +927,13 @@ export class DataStore {
     };
     this.data.reviews.unshift(newReview);
 
-    // Recalculate product rating and reviewsCount
-    const prodReviews = this.data.reviews.filter((r) => r.productId === review.productId);
-    const avg = prodReviews.reduce((sum, r) => sum + r.rating, 0) / prodReviews.length;
+    // Recalculate product rating softly including existing ratings
+    const allReviews = this.getReviewsByProductId(review.productId);
     const prod = this.data.products.find((p) => p.id === review.productId);
-    if (prod) {
+    if (prod && allReviews.length > 0) {
+      const avg = allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length;
       prod.rating = Number(avg.toFixed(1));
-      prod.reviewsCount = prodReviews.length;
+      prod.reviewsCount = Math.max(prod.reviewsCount + 1, allReviews.length);
     }
 
     this.persist();

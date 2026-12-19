@@ -10,6 +10,9 @@ export interface Review {
   isVerifiedPurchase: boolean;
   helpfulVotes: number;
   createdAt: string;
+  pros?: string[];
+  city?: string;
+  variantLabel?: string;
 }
 
 export interface Coupon {
