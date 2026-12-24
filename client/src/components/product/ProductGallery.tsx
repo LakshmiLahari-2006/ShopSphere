@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, ZoomIn, X } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight, ZoomIn, Share2, Check, X } from "lucide-react";
 import { ImageWithFallback } from "../common/ImageWithFallback";
 import { Product } from "../../types";
 
@@ -18,38 +18,58 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   category,
   subcategory,
 }) => {
-  // Strictly ONLY real, distinct image URLs — never duplicate or crop the same photo into multiple tiles
+  // Strictly unique real image URLs only (never fake crops or borrowed photos)
   const uniqueImages = Array.from(new Set(images.filter(Boolean)));
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-  const stripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setLightboxIdx(null);
-    if (stripRef.current) {
-      stripRef.current.scrollTo({ left: 0, behavior: "auto" });
-    }
+    setSelectedIdx(0);
+    setLightboxOpen(false);
   }, [uniqueImages.join("|")]);
 
   useEffect(() => {
-    if (lightboxIdx === null) return;
+    if (!lightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxIdx(null);
-      if (e.key === "ArrowRight") setLightboxIdx((i) => (i === null ? 0 : (i + 1) % uniqueImages.length));
-      if (e.key === "ArrowLeft") setLightboxIdx((i) => (i === null ? 0 : (i - 1 + uniqueImages.length) % uniqueImages.length));
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowRight" && uniqueImages.length > 1) {
+        setSelectedIdx((i) => (i + 1) % uniqueImages.length);
+      }
+      if (e.key === "ArrowLeft" && uniqueImages.length > 1) {
+        setSelectedIdx((i) => (i - 1 + uniqueImages.length) % uniqueImages.length);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxIdx, uniqueImages.length]);
+  }, [lightboxOpen, uniqueImages.length]);
 
-  const scrollStrip = (dir: -1 | 1) => {
-    const el = stripRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * Math.max(260, el.clientWidth * 0.72), behavior: "smooth" });
+  const activeImage = uniqueImages[selectedIdx] || uniqueImages[0] || "";
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: productName, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      } catch {
+        // ignore clipboard denial
+      }
+    }
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
     setZoomPos({
       x: Math.max(0, Math.min(100, ((e.clientX - left) / width) * 100)),
@@ -57,24 +77,23 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
     });
   };
 
-  const isSingle = uniqueImages.length <= 1;
+  const goPrev = () => setSelectedIdx((i) => (i - 1 + uniqueImages.length) % uniqueImages.length);
+  const goNext = () => setSelectedIdx((i) => (i + 1) % uniqueImages.length);
 
   return (
-    <div className="space-y-3">
-      {/* SINGLE REAL PHOTO: one clean, spacious, full-resolution image (no repeated crops) */}
-      {isSingle ? (
-        <button
-          type="button"
+    <div className="space-y-3.5">
+      {/* Main Clean Image Viewer (matching modern marketplace layout) */}
+      <div className="relative bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-subtle group">
+        <div
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}
-          onClick={() => setLightboxIdx(0)}
-          className="group relative w-full aspect-square max-h-[560px] bg-white border border-slate-200/80 rounded-3xl overflow-hidden flex items-center justify-center p-8 shadow-subtle hover:border-indigo-300 transition-colors cursor-zoom-in"
-          aria-label={`Zoom ${productName}`}
+          onClick={() => setLightboxOpen(true)}
+          className="w-full aspect-square max-h-[540px] flex items-center justify-center p-6 sm:p-8 cursor-zoom-in overflow-hidden"
         >
           <ImageWithFallback
-            src={uniqueImages[0] || ""}
-            alt={productName}
+            src={activeImage}
+            alt={`${productName} photo ${selectedIdx + 1}`}
             category={category}
             subcategory={subcategory}
             productName={productName}
@@ -87,96 +106,96 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             }
             fallbackText={productName}
           />
-          <span className="absolute bottom-4 right-4 p-2.5 rounded-xl bg-slate-900/5 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 transition-colors">
-            <ZoomIn className="w-4 h-4" />
-          </span>
+        </div>
+
+        {/* Top-right Share icon */}
+        <button
+          type="button"
+          onClick={handleShare}
+          className="absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-white/95 hover:bg-white shadow-md border border-slate-200/80 flex items-center justify-center text-slate-700 hover:text-indigo-600 transition-colors"
+          title={copied ? "Link copied!" : "Share product"}
+          aria-label="Share product"
+        >
+          {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
         </button>
-      ) : (
-        <>
-          {/* MULTIPLE REAL UNIQUE PHOTOS — Desktop: clean 2-column side-by-side grid */}
-          <div className="hidden md:grid grid-cols-2 gap-3">
-            {uniqueImages.map((src, idx) => (
+
+        {/* Bottom-left Zoom icon */}
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          className="absolute bottom-3.5 left-3.5 w-10 h-10 rounded-full bg-white/95 hover:bg-white shadow-md border border-slate-200/80 flex items-center justify-center text-slate-700 hover:text-indigo-600 transition-colors"
+          title="Open fullscreen zoom"
+          aria-label="Open fullscreen zoom"
+        >
+          <ZoomIn className="w-4 h-4" />
+        </button>
+
+        {/* Left / Right arrows when product has multiple real images */}
+        {uniqueImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goPrev}
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-slate-200 flex items-center justify-center text-slate-700 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow-md border border-slate-200 flex items-center justify-center text-slate-700 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Horizontal Scrollable Thumbnail Row Underneath (shown whenever 2+ genuinely distinct photos exist) */}
+      {uniqueImages.length > 1 && (
+        <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+          {uniqueImages.map((src, idx) => {
+            const active = idx === selectedIdx;
+            return (
               <button
                 key={src}
                 type="button"
-                onClick={() => setLightboxIdx(idx)}
-                className="group relative aspect-square bg-white border border-slate-200/80 rounded-2xl overflow-hidden flex items-center justify-center p-5 shadow-subtle hover:border-indigo-300 hover:shadow-md transition-all cursor-zoom-in"
-                aria-label={`View ${productName} photo ${idx + 1}`}
+                onClick={() => setSelectedIdx(idx)}
+                className={`w-20 h-20 shrink-0 rounded-2xl bg-white border-2 overflow-hidden p-1.5 transition-all ${
+                  active
+                    ? "border-indigo-600 ring-2 ring-indigo-200 shadow-sm"
+                    : "border-slate-200 hover:border-slate-400 opacity-80 hover:opacity-100"
+                }`}
+                aria-label={`View image ${idx + 1} of ${uniqueImages.length}`}
               >
                 <ImageWithFallback
                   src={src}
-                  alt={`${productName} photo ${idx + 1}`}
+                  alt={`${productName} thumbnail ${idx + 1}`}
                   category={category}
                   subcategory={subcategory}
                   productName={productName}
                   fit="contain"
-                  className="w-full h-full transition-transform duration-300 group-hover:scale-105"
-                  fallbackText={productName}
+                  className="w-full h-full"
                 />
-                <span className="absolute bottom-2.5 right-2.5 p-1.5 rounded-lg bg-white/90 text-slate-600 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </span>
               </button>
-            ))}
-          </div>
-
-          {/* Mobile/Tablet: swipeable horizontal strip of real unique images */}
-          <div className="relative md:hidden">
-            <div
-              ref={stripRef}
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1"
-            >
-              {uniqueImages.map((src, idx) => (
-                <button
-                  key={`mob-${src}`}
-                  type="button"
-                  onClick={() => setLightboxIdx(idx)}
-                  className="w-[86%] sm:w-[48%] shrink-0 snap-center aspect-square bg-white border border-slate-200/80 rounded-2xl overflow-hidden p-5 flex items-center justify-center cursor-zoom-in"
-                >
-                  <ImageWithFallback
-                    src={src}
-                    alt={`${productName} photo ${idx + 1}`}
-                    category={category}
-                    subcategory={subcategory}
-                    productName={productName}
-                    fit="contain"
-                    className="w-full h-full"
-                  />
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => scrollStrip(-1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/95 shadow-md border border-slate-200 flex items-center justify-center text-slate-700"
-              aria-label="Scroll left"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollStrip(1)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/95 shadow-md border border-slate-200 flex items-center justify-center text-slate-700"
-              aria-label="Scroll right"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </>
+            );
+          })}
+        </div>
       )}
 
       {/* Fullscreen Lightbox */}
-      {lightboxIdx !== null && (
+      {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxIdx(null)}
+          onClick={() => setLightboxOpen(false)}
         >
           <button
             type="button"
-            onClick={() => setLightboxIdx(null)}
+            onClick={() => setLightboxOpen(false)}
             className="absolute top-6 right-6 p-3 rounded-full bg-slate-800 hover:bg-slate-700 text-white"
-            aria-label="Close fullscreen image"
+            aria-label="Close fullscreen zoom"
           >
             <X className="w-6 h-6" />
           </button>
@@ -187,7 +206,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setLightboxIdx((lightboxIdx - 1 + uniqueImages.length) % uniqueImages.length);
+                  goPrev();
                 }}
                 className="absolute left-5 p-3 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white"
                 aria-label="Previous image"
@@ -198,7 +217,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setLightboxIdx((lightboxIdx + 1) % uniqueImages.length);
+                  goNext();
                 }}
                 className="absolute right-5 p-3 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white"
                 aria-label="Next image"
@@ -213,7 +232,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <ImageWithFallback
-              src={uniqueImages[lightboxIdx]}
+              src={activeImage}
               alt={productName}
               category={category}
               subcategory={subcategory}
