@@ -5,6 +5,7 @@ import { couponApi } from "../services/api";
 interface CartState {
   items: CartItem[];
   savedForLater: CartItem[];
+  buyNowItem: CartItem | null;
   appliedCoupon: Coupon | null;
   couponError: string | null;
   isBagOpen: boolean;
@@ -14,6 +15,8 @@ interface CartState {
   toggleBag: () => void;
   addToBag: (product: Product, quantity?: number, color?: string, size?: string) => void;
   addItem: (product: Product, quantity?: number, color?: string, size?: string) => void;
+  setBuyNowItem: (product: Product, quantity?: number, color?: string, size?: string) => void;
+  clearBuyNowItem: () => void;
   updateQuantity: (productId: string, quantity: number, color?: string, size?: string) => void;
   removeItem: (productId: string, color?: string, size?: string) => void;
   clearCart: () => void;
@@ -36,6 +39,16 @@ interface CartState {
 
 const CART_STORAGE_KEY = "shopsphere_cart_items";
 const SAVED_STORAGE_KEY = "shopsphere_saved_items";
+const BUY_NOW_STORAGE_KEY = "shopsphere_buy_now_item";
+
+function loadSessionItem<T>(key: string, fallback: T): T {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function loadFromStorage<T>(key: string, fallback: T): T {
   try {
@@ -57,6 +70,7 @@ function saveToStorage<T>(key: string, data: T) {
 export const useCartStore = create<CartState>((set, get) => ({
   items: loadFromStorage<CartItem[]>(CART_STORAGE_KEY, []),
   savedForLater: loadFromStorage<CartItem[]>(SAVED_STORAGE_KEY, []),
+  buyNowItem: loadSessionItem<CartItem | null>(BUY_NOW_STORAGE_KEY, null),
   appliedCoupon: null,
   couponError: null,
   isBagOpen: false,
@@ -64,6 +78,31 @@ export const useCartStore = create<CartState>((set, get) => ({
   openBag: () => set({ isBagOpen: true }),
   closeBag: () => set({ isBagOpen: false }),
   toggleBag: () => set((s) => ({ isBagOpen: !s.isBagOpen })),
+
+  setBuyNowItem: (product, quantity = 1, selectedColor, selectedSize) => {
+    const item: CartItem = {
+      productId: product.id,
+      product,
+      quantity: Math.max(1, Math.min(quantity, product.stock || 1)),
+      selectedColor,
+      selectedSize,
+    };
+    try {
+      sessionStorage.setItem(BUY_NOW_STORAGE_KEY, JSON.stringify(item));
+    } catch {
+      // ignore storage errors
+    }
+    set({ buyNowItem: item });
+  },
+
+  clearBuyNowItem: () => {
+    try {
+      sessionStorage.removeItem(BUY_NOW_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    set({ buyNowItem: null });
+  },
 
   addToBag: (product, quantity = 1, selectedColor, selectedSize) => {
     get().addItem(product, quantity, selectedColor, selectedSize);

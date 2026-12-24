@@ -38,6 +38,7 @@ export const ProductDetailPage: React.FC = () => {
 
   const addItem = useCartStore((s) => s.addItem);
   const addToBag = useCartStore((s) => s.addToBag);
+  const setBuyNowItem = useCartStore((s) => s.setBuyNowItem);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
   const { city, pincode, openModal: openLocationModal } = useLocationStore();
   const user = useAuthStore((s) => s.user);
@@ -174,8 +175,9 @@ export const ProductDetailPage: React.FC = () => {
   const handleBuyNow = () => {
     if (isOutOfStock) return;
     const cartProduct = getProductForCart();
-    addItem(cartProduct, quantity, selectedColor, selectedSize);
-    navigate(user ? "/checkout" : "/login?redirect=/checkout");
+    setBuyNowItem(cartProduct, quantity, selectedColor, selectedSize);
+    const dest = "/checkout?mode=buynow";
+    navigate(user ? dest : `/login?redirect=${encodeURIComponent(dest)}`);
   };
 
   const handleDeliveryCheck = (e: React.FormEvent) => {

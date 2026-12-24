@@ -67,6 +67,7 @@ export const CartPage: React.FC = () => {
   };
 
   const handleProceedToCheckout = () => {
+    useCartStore.getState().clearBuyNowItem();
     if (!user) {
       navigate("/login?redirect=/checkout");
     } else {

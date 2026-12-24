@@ -1344,6 +1344,15 @@
         let payMethod = "upi";
 
         $("checkoutBody").innerHTML = `
+          ${
+            state.buyNowItem
+              ? `<div class="banner" style="background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;margin-bottom:10px;padding:9px 12px;font-size:0.8rem;">
+                   <span><strong>Direct Buy Now:</strong> Buying only this product — your Cart (${state.cart.length} item${state.cart.length === 1 ? "" : "s"}) remains untouched.</span>
+                 </div>`
+              : `<div class="banner" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;margin-bottom:10px;padding:9px 12px;font-size:0.8rem;">
+                   <span><strong>Cart Checkout:</strong> Purchasing only the products added to your Cart.</span>
+                 </div>`
+          }
           <div class="demo-note">⚠️ <strong>Demo Checkout:</strong> No real money is charged. Do NOT enter real bank or card details.</div>
           <div class="summary-row"><span>Items (${items.reduce((s, i) => s + i.qty, 0)})</span><strong>${formatINR(subtotal)}</strong></div>
           <div class="summary-row"><span>Delivery</span><strong>${delivery === 0 ? "FREE" : formatINR(delivery)}</strong></div>
@@ -1549,15 +1558,24 @@
       $("authNavBtn").onclick = () => { renderAuthModal(); openModal("authModal"); };
 
       document.querySelectorAll("[data-close]").forEach((btn) =>
-        btn.addEventListener("click", () => closeModal(btn.dataset.close))
+        btn.addEventListener("click", () => {
+          if (btn.dataset.close === "checkoutModal") state.buyNowItem = null;
+          closeModal(btn.dataset.close);
+        })
       );
       document.querySelectorAll(".overlay").forEach((ov) =>
         ov.addEventListener("click", (e) => {
-          if (e.target === ov) ov.classList.remove("open");
+          if (e.target === ov) {
+            if (ov.id === "checkoutModal") state.buyNowItem = null;
+            ov.classList.remove("open");
+          }
         })
       );
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach((o) => o.classList.remove("open"));
+        if (e.key === "Escape") {
+          state.buyNowItem = null;
+          document.querySelectorAll(".overlay.open").forEach((o) => o.classList.remove("open"));
+        }
       });
 
       /* ================= INIT ================= */

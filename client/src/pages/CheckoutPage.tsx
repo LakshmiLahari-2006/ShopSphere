@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   MapPin,
   Truck,
@@ -22,18 +22,18 @@ import { ImageWithFallback } from "../components/common/ImageWithFallback";
 
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuthStore();
   const {
-    items,
+    items: cartItems,
+    buyNowItem,
     appliedCoupon,
-    getSubtotal,
-    getOriginalTotal,
-    getDiscount,
-    getDeliveryFee,
-    getCouponDiscount,
-    getGrandTotal,
     clearCart,
+    clearBuyNowItem,
   } = useCartStore();
+
+  const isBuyNowMode = searchParams.get("mode") === "buynow" && Boolean(buyNowItem);
+  const checkoutItems = isBuyNowMode && buyNowItem ? [buyNowItem] : cartItems;
 
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
@@ -53,19 +53,19 @@ export const CheckoutPage: React.FC = () => {
     }
   }, [user]);
 
-  const subtotal = getSubtotal();
-  const originalTotal = getOriginalTotal();
-  const discount = getDiscount();
-  const deliveryFee = getDeliveryFee(deliverySpeed);
-  const couponDiscount = getCouponDiscount();
-  const grandTotal = getGrandTotal(deliverySpeed);
+  const subtotal = checkoutItems.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+  const originalTotal = checkoutItems.reduce((sum, i) => sum + i.product.originalPrice * i.quantity, 0);
+  const discount = Math.max(0, originalTotal - subtotal);
+  const deliveryFee = subtotal === 0 ? 0 : deliverySpeed === "express" ? 99 : subtotal >= 499 ? 0 : 49;
+  const couponDiscount = !isBuyNowMode && appliedCoupon ? appliedCoupon.discountAmount : 0;
+  const grandTotal = subtotal === 0 ? 0 : Math.max(0, subtotal + deliveryFee - couponDiscount);
 
-  // Redirect if empty cart and not on success screen
+  // Redirect if no items to checkout and not on success screen
   useEffect(() => {
-    if (items.length === 0 && currentStep !== 4) {
+    if (checkoutItems.length === 0 && currentStep !== 4) {
       navigate("/cart");
     }
-  }, [items, currentStep, navigate]);
+  }, [checkoutItems.length, currentStep, navigate]);
 
   const handlePlaceOrder = async () => {
     if (!selectedAddress) {
@@ -79,7 +79,7 @@ export const CheckoutPage: React.FC = () => {
 
     try {
       const orderPayload = {
-        items: items.map((i) => ({
+        items: checkoutItems.map((i) => ({
           productId: i.productId,
           name: i.product.name,
           image: i.product.thumbnail || i.product.images[0],
@@ -92,12 +92,16 @@ export const CheckoutPage: React.FC = () => {
         shippingAddress: selectedAddress,
         deliverySpeed,
         paymentMethod,
-        couponCode: appliedCoupon?.code,
+        couponCode: !isBuyNowMode ? appliedCoupon?.code : undefined,
       };
 
       const res = await orderApi.createOrder(orderPayload);
       setCreatedOrder(res.order);
-      clearCart();
+      if (isBuyNowMode) {
+        clearBuyNowItem();
+      } else {
+        clearCart();
+      }
       setCurrentStep(4);
     } catch (err: any) {
       console.error("Order creation failed", err);
@@ -246,6 +250,22 @@ export const CheckoutPage: React.FC = () => {
           </div>
         </div>
 
+        {isBuyNowMode && (
+          <div className="mb-5 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>Direct Buy Now:</strong> Checking out only this item — your Cart ({cartItems.length} {cartItems.length === 1 ? "item" : "items"}) stays completely separate and untouched.
+            </span>
+            {cartItems.length > 0 && (
+              <Link
+                to="/checkout"
+                className="font-bold text-indigo-700 hover:underline whitespace-nowrap"
+              >
+                Checkout Cart instead →
+              </Link>
+            )}
+          </div>
+        )}
+
         {orderError && (
           <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
             <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-600" />
@@ -288,15 +308,15 @@ export const CheckoutPage: React.FC = () => {
           <div className="lg:col-span-4 sticky top-20">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-5">
               <h2 className="text-base font-bold text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
-                <span>Order Summary</span>
+                <span>{isBuyNowMode ? "Buy Now Summary" : "Cart Order Summary"}</span>
                 <span className="text-xs text-slate-500 font-normal">
-                  {items.length} {items.length === 1 ? "item" : "items"}
+                  {checkoutItems.length} {checkoutItems.length === 1 ? "item" : "items"}
                 </span>
               </h2>
 
-              {/* Items preview preview */}
+              {/* Items preview */}
               <div className="max-h-48 overflow-y-auto space-y-3 pr-1">
-                {items.map((item) => (
+                {checkoutItems.map((item) => (
                   <div
                     key={`${item.productId}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
                     className="flex items-center gap-3 text-xs"

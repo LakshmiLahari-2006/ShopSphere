@@ -76,6 +76,7 @@ export const BagDrawer: React.FC = () => {
   };
 
   const handleCheckout = () => {
+    useCartStore.getState().clearBuyNowItem();
     closeBag();
     navigate(user ? "/checkout" : "/login?redirect=/checkout");
   };

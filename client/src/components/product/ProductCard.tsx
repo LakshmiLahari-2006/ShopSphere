@@ -21,6 +21,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
   const addToBag = useCartStore((s) => s.addToBag);
+  const setBuyNowItem = useCartStore((s) => s.setBuyNowItem);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
   const user = useAuthStore((s) => s.user);
 
@@ -316,11 +317,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              addItem(product, 1, product.colors?.[0], product.sizes?.[0]);
-              navigate(user ? "/checkout" : "/login?redirect=/checkout");
+              setBuyNowItem(product, 1, product.colors?.[0], product.sizes?.[0]);
+              const dest = "/checkout?mode=buynow";
+              navigate(user ? dest : `/login?redirect=${encodeURIComponent(dest)}`);
             }}
             className="px-3 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1 transition-all active:scale-98"
-            title="Buy Now"
+            title="Buy Now (does not modify your Cart)"
           >
             <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
             <span className="hidden sm:inline">Buy</span>
