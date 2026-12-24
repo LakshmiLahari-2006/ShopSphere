@@ -15,6 +15,9 @@ import {
   Gamepad2,
   Laptop,
   Headphones,
+  Watch,
+  Sofa,
+  UtensilsCrossed,
   ChevronRight,
   ChevronDown,
   ArrowRight,
@@ -44,6 +47,9 @@ const iconMap: Record<string, React.ReactNode> = {
   BookOpen: <BookOpen className="w-4 h-4 text-violet-500" />,
   Headphones: <Headphones className="w-4 h-4 text-purple-500" />,
   Gamepad2: <Gamepad2 className="w-4 h-4 text-purple-500" />,
+  Watch: <Watch className="w-4 h-4 text-amber-600" />,
+  Sofa: <Sofa className="w-4 h-4 text-teal-600" />,
+  UtensilsCrossed: <UtensilsCrossed className="w-4 h-4 text-emerald-600" />,
 };
 
 export const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, onClose, categories }) => {
