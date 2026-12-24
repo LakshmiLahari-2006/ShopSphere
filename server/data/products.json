@@ -1,5 +1,138 @@
 [
   {
+    "id": "prod-wtch-014",
+    "productId": "prod-wtch-014",
+    "name": "Giva 18K Gold-Plated Infinity Bracelet",
+    "productName": "Giva 18K Gold-Plated Infinity Bracelet",
+    "slug": "giva-18k-gold-plated-infinity-bracelet",
+    "brand": "Giva",
+    "category": "watches-jewelry",
+    "subcategory": "fine-jewelry",
+    "productType": "fine-jewelry",
+    "sku": "SKU-PROD-WTCH-014",
+    "description": "Elegant 18K gold-plated infinity bracelet studded with AAA cubic zirconia stones and a smooth adjustable bolo clasp — hypoallergenic and crafted for parties and daily wear.",
+    "shortDescription": "Adjustable 18K gold-plated infinity bracelet with AAA-grade cubic zirconia.",
+    "price": 1899,
+    "originalPrice": 2799,
+    "discountPercent": 32,
+    "tax": 18,
+    "rating": 4.9,
+    "reviewsCount": 148,
+    "stock": 32,
+    "thumbnail": "/gallery/giva-infinity-bracelet/1-studio.jpg",
+    "images": [
+      "/gallery/giva-infinity-bracelet/1-studio.jpg",
+      "/gallery/giva-infinity-bracelet/2-dimensions.jpg",
+      "/gallery/giva-infinity-bracelet/3-lifestyle.jpg",
+      "/gallery/giva-infinity-bracelet/4-detail.jpg"
+    ],
+    "productImages": [
+      {
+        "id": "prod-wtch-014-img-1",
+        "productId": "prod-wtch-014",
+        "variantId": null,
+        "imageUrl": "/gallery/giva-infinity-bracelet/1-studio.jpg",
+        "altText": "Giva 18K Gold-Plated Infinity Bracelet - Photo 1",
+        "isPrimary": true,
+        "sortOrder": 0
+      },
+      {
+        "id": "prod-wtch-014-img-2",
+        "productId": "prod-wtch-014",
+        "variantId": null,
+        "imageUrl": "/gallery/giva-infinity-bracelet/2-dimensions.jpg",
+        "altText": "Giva 18K Gold-Plated Infinity Bracelet - Photo 2",
+        "isPrimary": false,
+        "sortOrder": 1
+      },
+      {
+        "id": "prod-wtch-014-img-3",
+        "productId": "prod-wtch-014",
+        "variantId": null,
+        "imageUrl": "/gallery/giva-infinity-bracelet/3-lifestyle.jpg",
+        "altText": "Giva 18K Gold-Plated Infinity Bracelet - Photo 3",
+        "isPrimary": false,
+        "sortOrder": 2
+      },
+      {
+        "id": "prod-wtch-014-img-4",
+        "productId": "prod-wtch-014",
+        "variantId": null,
+        "imageUrl": "/gallery/giva-infinity-bracelet/4-detail.jpg",
+        "altText": "Giva 18K Gold-Plated Infinity Bracelet - Photo 4",
+        "isPrimary": false,
+        "sortOrder": 3
+      }
+    ],
+    "variantImages": {
+      "18K Gold Plated": [
+        "/gallery/giva-infinity-bracelet/1-studio.jpg",
+        "/gallery/giva-infinity-bracelet/2-dimensions.jpg",
+        "/gallery/giva-infinity-bracelet/3-lifestyle.jpg",
+        "/gallery/giva-infinity-bracelet/4-detail.jpg"
+      ]
+    },
+    "specifications": {
+      "Brand": "Giva",
+      "Material": "18K Gold Plated Alloy",
+      "Stone": "AAA Cubic Zirconia",
+      "Dimensions": "20mm x 7.5mm Charm",
+      "Clasp": "Adjustable Sliding Bolo",
+      "Warranty": "6 Months Plating Warranty"
+    },
+    "features": [
+      "18K gold-plated finish",
+      "Hypoallergenic & skin safe",
+      "AAA-grade cubic zirconia",
+      "Adjustable fit for all wrists"
+    ],
+    "colors": [
+      "18K Gold Plated"
+    ],
+    "variants": [
+      {
+        "id": "prod-wtch-014-v-1",
+        "sku": "SKU-GIVA-INF-01",
+        "color": "18K Gold Plated",
+        "price": 1899,
+        "originalPrice": 2799,
+        "stock": 25,
+        "images": [
+          "/gallery/giva-infinity-bracelet/1-studio.jpg",
+          "/gallery/giva-infinity-bracelet/2-dimensions.jpg",
+          "/gallery/giva-infinity-bracelet/3-lifestyle.jpg",
+          "/gallery/giva-infinity-bracelet/4-detail.jpg"
+        ],
+        "availability": "IN_STOCK"
+      }
+    ],
+    "inventory": {
+      "stockQuantity": 57,
+      "reservedQuantity": 0,
+      "availableQuantity": 57,
+      "lowStockThreshold": 5,
+      "availabilityStatus": "IN_STOCK"
+    },
+    "tags": [
+      "watches-jewelry",
+      "fine-jewelry",
+      "giva",
+      "wikimedia-commons"
+    ],
+    "warranty": "1 Year Standard Brand Warranty",
+    "returnInfo": "7-Day Easy Return & Replacement",
+    "shippingInfo": "Free standard delivery on orders above ₹499",
+    "deliveryDays": 4,
+    "freeDelivery": true,
+    "seller": "ShopSphere Luxury Vault",
+    "isFeatured": true,
+    "isBestSeller": true,
+    "isDealOfDay": true,
+    "createdAt": "2026-12-24T04:19:28.867Z",
+    "updatedAt": "2026-12-24T04:19:28.867Z",
+    "productStatus": "ACTIVE"
+  },
+  {
     "id": "prod-elec-001",
     "productId": "prod-elec-001",
     "name": "WD 2TB Elements Portable External Hard Drive - USB 3.0",
@@ -181071,135 +181204,6 @@
     "seller": "ShopSphere Luxury Vault",
     "isFeatured": false,
     "isBestSeller": false,
-    "isDealOfDay": true,
-    "createdAt": "2026-12-24T04:19:28.867Z",
-    "updatedAt": "2026-12-24T04:19:28.867Z",
-    "productStatus": "ACTIVE"
-  },
-  {
-    "id": "prod-wtch-014",
-    "productId": "prod-wtch-014",
-    "name": "Giva Heritage Handcrafted Jewelry Piece — Edition 142",
-    "productName": "Giva Heritage Handcrafted Jewelry Piece — Edition 142",
-    "slug": "giva-heritage-handcrafted-jewelry-piece-edition-142-prod-wtch-014",
-    "brand": "Giva",
-    "category": "watches-jewelry",
-    "subcategory": "fine-jewelry",
-    "productType": "fine-jewelry",
-    "sku": "SKU-PROD-WTCH-014",
-    "description": "Crafted by Giva, this handcrafted jewelry piece combines timeless precision finishing, durable corrosion-resistant materials, and everyday elegance backed by authenticity certification.",
-    "shortDescription": "Crafted by Giva, this handcrafted jewelry piece combines timeless precision finishing, durable corrosion-resistant materials, and everyday e",
-    "price": 3579,
-    "originalPrice": 4581,
-    "discountPercent": 22,
-    "tax": 18,
-    "rating": 4.6,
-    "reviewsCount": 106,
-    "stock": 32,
-    "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "images": [
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    ],
-    "productImages": [
-      {
-        "id": "prod-wtch-014-img-1",
-        "productId": "prod-wtch-014",
-        "variantId": null,
-        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "altText": "Giva Heritage Handcrafted Jewelry Piece — Edition 142 - View 1 (Wikimedia Commons)",
-        "isPrimary": true,
-        "sortOrder": 0
-      }
-    ],
-    "variantImages": {
-      "Silver": [
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-      ],
-      "Midnight Black": [
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-      ],
-      "Champagne Gold": [
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-      ]
-    },
-    "specifications": {
-      "Brand": "Giva",
-      "Material": "316L Stainless Steel / Mineral Glass",
-      "Water Resistance": "Splash Safe",
-      "Weight": "24 g",
-      "Finish": "Brushed & Mirror Polished",
-      "Warranty": "2 Years International Brand Warranty"
-    },
-    "features": [
-      "Precision-crafted Giva signature finish",
-      "Scratch-resistant protective coating",
-      "Arrives in rigid gift-ready presentation box",
-      "Verified authenticity serial card included"
-    ],
-    "colors": [
-      "Silver",
-      "Midnight Black",
-      "Champagne Gold"
-    ],
-    "variants": [
-      {
-        "id": "prod-wtch-014-v-1",
-        "sku": "SKU-PROD-WTCH-014-1",
-        "color": "Silver",
-        "price": 3579,
-        "originalPrice": 4581,
-        "stock": 30,
-        "images": [
-          "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-        ],
-        "availability": "IN_STOCK"
-      },
-      {
-        "id": "prod-wtch-014-v-2",
-        "sku": "SKU-PROD-WTCH-014-2",
-        "color": "Midnight Black",
-        "price": 3579,
-        "originalPrice": 4581,
-        "stock": 24,
-        "images": [
-          "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-        ],
-        "availability": "IN_STOCK"
-      },
-      {
-        "id": "prod-wtch-014-v-3",
-        "sku": "SKU-PROD-WTCH-014-3",
-        "color": "Champagne Gold",
-        "price": 3579,
-        "originalPrice": 4581,
-        "stock": 31,
-        "images": [
-          "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg/960px-Fog_Veil_-_silver_necklace_with_freshwater_pearls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-        ],
-        "availability": "IN_STOCK"
-      }
-    ],
-    "inventory": {
-      "stockQuantity": 57,
-      "reservedQuantity": 0,
-      "availableQuantity": 57,
-      "lowStockThreshold": 5,
-      "availabilityStatus": "IN_STOCK"
-    },
-    "tags": [
-      "watches-jewelry",
-      "fine-jewelry",
-      "giva",
-      "wikimedia-commons"
-    ],
-    "warranty": "1 Year Standard Brand Warranty",
-    "returnInfo": "7-Day Easy Return & Replacement",
-    "shippingInfo": "Free standard delivery on orders above ₹499",
-    "deliveryDays": 4,
-    "freeDelivery": true,
-    "seller": "ShopSphere Luxury Vault",
-    "isFeatured": false,
-    "isBestSeller": true,
     "isDealOfDay": true,
     "createdAt": "2026-12-24T04:19:28.867Z",
     "updatedAt": "2026-12-24T04:19:28.867Z",
