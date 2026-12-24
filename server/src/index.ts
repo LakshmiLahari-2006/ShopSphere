@@ -8,6 +8,7 @@ import orderRoutes from "./routes/orders.js";
 import reviewRoutes from "./routes/reviews.js";
 import couponRoutes from "./routes/coupons.js";
 import adminRoutes from "./routes/admin.js";
+import paymentRoutes from "./routes/payments.js";
 import { DataStore } from "./services/store.js";
 
 dotenv.config();
@@ -38,13 +39,45 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Security Response Headers
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
+
+// Lightweight in-memory rate limiter for sensitive routes
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+    const key = `${req.baseUrl}:${ip}`;
+    const now = Date.now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) {
+      rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    if (bucket.count >= maxRequests) {
+      const retrySec = Math.ceil((bucket.resetAt - now) / 1000);
+      res.setHeader("Retry-After", String(retrySec));
+      return res.status(429).json({ error: `Too many requests. Please retry in ${retrySec}s.` });
+    }
+    bucket.count += 1;
+    return next();
+  };
+}
+
 // API Routes
-app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/auth", createRateLimiter(30, 60_000), authRoutes);
 app.use("/api/v1/products", productRoutes);
-app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/orders", createRateLimiter(20, 60_000), orderRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/coupons", couponRoutes);
 app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 
 // Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

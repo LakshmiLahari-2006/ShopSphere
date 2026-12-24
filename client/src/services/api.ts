@@ -82,8 +82,18 @@ export const productApi = {
 
 // --- Order APIs ---
 export const orderApi = {
-  createOrder: (orderData: any) =>
-    api.post<{ order: Order }>("/orders", orderData).then((r) => r.data),
+  createOrder: (orderData: any, idempotencyKey?: string) => {
+    const key =
+      idempotencyKey ||
+      (typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+    return api
+      .post<{ order: Order; paymentIntent?: any }>("/orders", orderData, {
+        headers: { "Idempotency-Key": key },
+      })
+      .then((r) => r.data);
+  },
 
   getMyOrders: () =>
     api.get<{ orders: Order[] }>("/orders").then((r) => r.data),

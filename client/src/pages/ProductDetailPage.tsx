@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Heart,
   ShoppingCart,
+  ShoppingBag,
   Zap,
   MapPin,
   Check,
@@ -36,6 +37,7 @@ export const ProductDetailPage: React.FC = () => {
   const navigate = useNavigate();
 
   const addItem = useCartStore((s) => s.addItem);
+  const addToBag = useCartStore((s) => s.addToBag);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
   const { city, pincode, openModal: openLocationModal } = useLocationStore();
   const user = useAuthStore((s) => s.user);
@@ -155,6 +157,11 @@ export const ProductDetailPage: React.FC = () => {
     stock: displayStock,
     thumbnail: displayImages[0] || product.thumbnail,
   });
+
+  const handleAddToBag = () => {
+    if (isOutOfStock) return;
+    addToBag(getProductForCart(), quantity, selectedColor, selectedSize);
+  };
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -390,17 +397,30 @@ export const ProductDetailPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Action Buttons: Add to Cart & Buy Now */}
+            {/* Action Buttons: Add to Bag, Add to Cart & Buy Now */}
             <div className="space-y-2 pt-2">
               <button
-                onClick={handleAddToCart}
+                onClick={handleAddToBag}
                 disabled={isOutOfStock}
                 className={`w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm ${
                   isOutOfStock
                     ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                    : addedFeedback
-                    ? "bg-emerald-600 text-white"
                     : "bg-indigo-600 hover:bg-indigo-700 text-white active:scale-98"
+                }`}
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>{isOutOfStock ? "Out of Stock" : "Add to Bag"}</span>
+              </button>
+
+              <button
+                onClick={handleAddToCart}
+                disabled={isOutOfStock}
+                className={`w-full py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all border ${
+                  isOutOfStock
+                    ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                    : addedFeedback
+                    ? "bg-emerald-600 text-white border-emerald-600"
+                    : "bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 active:scale-98"
                 }`}
               >
                 {addedFeedback ? (

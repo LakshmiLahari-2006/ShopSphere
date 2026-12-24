@@ -1,33 +1,33 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense, lazy } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { useAuthStore } from "./store/authStore";
 import { Header } from "./components/layout/Header";
 import { MegaMenu } from "./components/layout/MegaMenu";
 import { MobileDrawer } from "./components/layout/MobileDrawer";
+import { BagDrawer } from "./components/layout/BagDrawer";
 import { Footer } from "./components/layout/Footer";
 import { BottomNav } from "./components/layout/BottomNav";
 import { LocationModal } from "./components/common/LocationModal";
 import { Category } from "./types";
 import { productApi } from "./services/api";
 
-// Pages
+// Keep HomePage eager for fastest initial LCP; lazy-load secondary routes
 import { HomePage } from "./pages/HomePage";
-import { CatalogPage } from "./pages/CatalogPage";
-import { ProductDetailPage } from "./pages/ProductDetailPage";
-import { DealsPage } from "./pages/DealsPage";
-import { CartPage } from "./pages/CartPage";
-import { WishlistPage } from "./pages/WishlistPage";
-import { CheckoutPage } from "./pages/CheckoutPage";
-import { OrdersPage } from "./pages/OrdersPage";
-import { OrderDetailPage } from "./pages/OrderDetailPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
-import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
-import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
+const CatalogPage = lazy(() => import("./pages/CatalogPage").then((m) => ({ default: m.CatalogPage })));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage").then((m) => ({ default: m.ProductDetailPage })));
+const DealsPage = lazy(() => import("./pages/DealsPage").then((m) => ({ default: m.DealsPage })));
+const CartPage = lazy(() => import("./pages/CartPage").then((m) => ({ default: m.CartPage })));
+const WishlistPage = lazy(() => import("./pages/WishlistPage").then((m) => ({ default: m.WishlistPage })));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
+const OrdersPage = lazy(() => import("./pages/OrdersPage").then((m) => ({ default: m.OrdersPage })));
+const OrderDetailPage = lazy(() => import("./pages/OrderDetailPage").then((m) => ({ default: m.OrderDetailPage })));
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
+const LoginPage = lazy(() => import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import("./pages/RegisterPage").then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
-// Scroll to top component on route changes
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -36,8 +36,15 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+const RouteFallback: React.FC = () => (
+  <div className="min-h-[55vh] flex flex-col items-center justify-center bg-slate-50 gap-2">
+    <div className="w-8 h-8 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+    <span className="text-xs font-semibold text-slate-400">Loading page...</span>
+  </div>
+);
+
 export const App: React.FC = () => {
-  const { user, isLoading, checkAuth } = useAuthStore();
+  const { isLoading, checkAuth } = useAuthStore();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -58,7 +65,6 @@ export const App: React.FC = () => {
     fetchCats();
   }, []);
 
-  // Initial authentication loading state
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
@@ -96,30 +102,35 @@ export const App: React.FC = () => {
           categories={categories}
         />
 
+        {/* Slide-Over Quick Bag Drawer */}
+        <BagDrawer />
+
         {/* Pincode / Delivery Location Modal */}
         <LocationModal />
 
         {/* Main Content Viewport */}
         <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<HomePage categories={categories} />} />
-            <Route path="/deals" element={<DealsPage />} />
-            <Route path="/category/:categorySlug" element={<CatalogPage categories={categories} />} />
-            <Route path="/category/:categorySlug/:subcategorySlug" element={<CatalogPage categories={categories} />} />
-            <Route path="/search" element={<CatalogPage categories={categories} />} />
-            <Route path="/product/:slug" element={<ProductDetailPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/wishlist" element={<WishlistPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/orders/:id" element={<OrderDetailPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<HomePage categories={categories} />} />
+              <Route path="/deals" element={<DealsPage />} />
+              <Route path="/category/:categorySlug" element={<CatalogPage categories={categories} />} />
+              <Route path="/category/:categorySlug/:subcategorySlug" element={<CatalogPage categories={categories} />} />
+              <Route path="/search" element={<CatalogPage categories={categories} />} />
+              <Route path="/product/:slug" element={<ProductDetailPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/wishlist" element={<WishlistPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/orders/:id" element={<OrderDetailPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </main>
 
         {/* Footer */}

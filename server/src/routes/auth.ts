@@ -64,15 +64,6 @@ router.post("/register", (req, res) => {
 
     const existing = store.findUserByEmail(email);
     if (existing) {
-      if (email.trim().toLowerCase() === "mogaralalakshmi25@gmail.com") {
-        const salt = bcrypt.genSaltSync(10);
-        existing.passwordHash = bcrypt.hashSync(password, salt);
-        if (name && name.trim()) existing.name = name.trim();
-        store.setUserPassword(existing.email, existing.passwordHash);
-        const { passwordHash: _, ...safeUser } = existing;
-        const token = generateToken(safeUser);
-        return res.status(200).json({ user: safeUser, token, message: "Account updated and signed in successfully!" });
-      }
       return res.status(409).json({ error: "An account with this email already exists" });
     }
 
@@ -111,14 +102,7 @@ router.post("/login", (req, res) => {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    let isMatch = bcrypt.compareSync(password, user.passwordHash);
-    if (!isMatch && user.email.toLowerCase() === "mogaralalakshmi25@gmail.com") {
-      const salt = bcrypt.genSaltSync(10);
-      user.passwordHash = bcrypt.hashSync(password, salt);
-      store.setUserPassword(user.email, user.passwordHash);
-      isMatch = true;
-    }
-
+    const isMatch = bcrypt.compareSync(password, user.passwordHash);
     if (!isMatch) {
       return res.status(401).json({ error: "Invalid email or password." });
     }

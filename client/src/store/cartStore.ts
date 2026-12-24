@@ -7,7 +7,12 @@ interface CartState {
   savedForLater: CartItem[];
   appliedCoupon: Coupon | null;
   couponError: string | null;
+  isBagOpen: boolean;
 
+  openBag: () => void;
+  closeBag: () => void;
+  toggleBag: () => void;
+  addToBag: (product: Product, quantity?: number, color?: string, size?: string) => void;
   addItem: (product: Product, quantity?: number, color?: string, size?: string) => void;
   updateQuantity: (productId: string, quantity: number, color?: string, size?: string) => void;
   removeItem: (productId: string, color?: string, size?: string) => void;
@@ -54,6 +59,16 @@ export const useCartStore = create<CartState>((set, get) => ({
   savedForLater: loadFromStorage<CartItem[]>(SAVED_STORAGE_KEY, []),
   appliedCoupon: null,
   couponError: null,
+  isBagOpen: false,
+
+  openBag: () => set({ isBagOpen: true }),
+  closeBag: () => set({ isBagOpen: false }),
+  toggleBag: () => set((s) => ({ isBagOpen: !s.isBagOpen })),
+
+  addToBag: (product, quantity = 1, selectedColor, selectedSize) => {
+    get().addItem(product, quantity, selectedColor, selectedSize);
+    set({ isBagOpen: true });
+  },
 
   addItem: (product, quantity = 1, selectedColor, selectedSize) => {
     const items = [...get().items];

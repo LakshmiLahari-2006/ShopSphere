@@ -107,16 +107,27 @@ export const OrderDetailPage: React.FC = () => {
             Back to All Orders
           </Link>
 
-          {canCancel && (
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto print:hidden">
             <button
-              onClick={handleCancelOrder}
-              disabled={isCancelling}
-              className="px-4 py-2 border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5 self-start sm:self-auto"
+              type="button"
+              onClick={() => window.print()}
+              className="px-4 py-2 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
             >
-              <XCircle className="w-3.5 h-3.5" />
-              {isCancelling ? "Cancelling..." : "Cancel This Order"}
+              <FileText className="w-3.5 h-3.5 text-indigo-600" />
+              Print Invoice
             </button>
-          )}
+
+            {canCancel && (
+              <button
+                onClick={handleCancelOrder}
+                disabled={isCancelling}
+                className="px-4 py-2 border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              >
+                <XCircle className="w-3.5 h-3.5" />
+                {isCancelling ? "Cancelling..." : "Cancel This Order"}
+              </button>
+            )}
+          </div>
         </div>
 
         {cancelMessage && (

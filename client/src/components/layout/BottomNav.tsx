@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Grid, Flame, Heart, ShoppingCart, User } from "lucide-react";
+import { Home, Grid, Flame, Heart, ShoppingBag, User } from "lucide-react";
 import { useCartStore } from "../../store/cartStore";
 import { useWishlistStore } from "../../store/wishlistStore";
 import { useAuthStore } from "../../store/authStore";
@@ -12,6 +12,7 @@ interface BottomNavProps {
 export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCategories }) => {
   const location = useLocation();
   const cartCount = useCartStore((s) => s.getItemCount());
+  const openBag = useCartStore((s) => s.openBag);
   const wishlistCount = useWishlistStore((s) => s.items.length);
   const user = useAuthStore((s) => s.user);
 
@@ -67,21 +68,20 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenCategories }) => {
           <span className="text-[10px]">Wishlist</span>
         </Link>
 
-        {/* Cart */}
-        <Link
-          to="/cart"
-          className={`flex flex-col items-center py-1 px-2 rounded-lg transition-colors relative ${
-            isActive("/cart") ? "text-indigo-600 font-bold" : "text-slate-500 font-medium"
-          }`}
+        {/* Bag Drawer */}
+        <button
+          type="button"
+          onClick={openBag}
+          className="flex flex-col items-center py-1 px-2 rounded-lg text-slate-500 font-medium hover:text-indigo-600 transition-colors relative"
         >
-          <ShoppingCart className="w-5 h-5 mb-0.5" />
+          <ShoppingBag className="w-5 h-5 mb-0.5" />
           {cartCount > 0 && (
             <span className="absolute top-0 right-1 bg-amber-500 text-slate-950 text-[9px] font-extrabold w-3.5 h-3.5 rounded-full flex items-center justify-center">
               {cartCount}
             </span>
           )}
-          <span className="text-[10px]">Cart</span>
-        </Link>
+          <span className="text-[10px]">Bag</span>
+        </button>
 
         {/* Profile */}
         <Link

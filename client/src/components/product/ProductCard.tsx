@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, ShoppingCart, Check, Zap } from "lucide-react";
+import { Heart, ShoppingCart, ShoppingBag, Check, Zap } from "lucide-react";
 import { Product } from "../../types";
 import { ImageWithFallback } from "../common/ImageWithFallback";
 import { RatingStars } from "../common/RatingStars";
@@ -20,6 +20,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const navigate = useNavigate();
   const addItem = useCartStore((s) => s.addItem);
+  const addToBag = useCartStore((s) => s.addToBag);
   const { toggleWishlist, isInWishlist } = useWishlistStore();
   const user = useAuthStore((s) => s.user);
 
@@ -296,6 +297,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </>
           )}
         </button>
+
+        {!isOutOfStock && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addToBag(product, 1, product.colors?.[0], product.sizes?.[0]);
+            }}
+            className="px-2.5 py-2.5 rounded-xl font-bold text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center transition-all active:scale-98"
+            title="Add to Bag & open Quick Bag"
+            aria-label="Add to Bag"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+          </button>
+        )}
 
         {!isOutOfStock && (
           <button

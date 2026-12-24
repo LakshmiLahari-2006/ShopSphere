@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   ShoppingCart,
+  ShoppingBag,
   Heart,
   User as UserIcon,
   Menu,
@@ -36,6 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const cartItemCount = useCartStore((s) => s.getItemCount());
+  const openBag = useCartStore((s) => s.openBag);
   const wishlistCount = useWishlistStore((s) => s.items.length);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -333,17 +335,19 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </Link>
 
-          {/* Cart Icon with badge */}
-          <Link
-            to="/cart"
+          {/* Quick Bag & Cart Drawer Trigger */}
+          <button
+            type="button"
+            onClick={openBag}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-sm relative"
+            title="Open Quick Bag & Cart"
           >
-            <ShoppingCart className="w-4 h-4" />
+            <ShoppingBag className="w-4 h-4" />
             <span className="bg-amber-400 text-slate-950 text-[11px] font-black px-1.5 py-0.2 rounded-full">
               {cartItemCount}
             </span>
-            <span className="hidden sm:inline">Cart</span>
-          </Link>
+            <span className="hidden sm:inline">Bag</span>
+          </button>
         </div>
       </div>
 

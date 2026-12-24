@@ -1,13 +1,23 @@
 import { Router } from "express";
 import { DataStore } from "../services/store.js";
+import { PaymentOrchestrator, GatewayName } from "../services/paymentOrchestrator.js";
 import { authenticate, AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
 const store = DataStore.getInstance();
+const payments = PaymentOrchestrator.getInstance();
 
-// POST /api/v1/orders - Place a new order
+// POST /api/v1/orders - Place a new order (supports Idempotency-Key header)
 router.post("/", authenticate, (req: AuthRequest, res) => {
   try {
+    const idempotencyKey = String(req.headers["idempotency-key"] || req.body?.idempotencyKey || "").trim();
+    if (idempotencyKey) {
+      const cached = payments.getIdempotentResponse(`${req.user!.id}:${idempotencyKey}`);
+      if (cached) {
+        return res.status(200).json({ ...cached, idempotentReplay: true });
+      }
+    }
+
     const { items, shippingAddress, deliverySpeed, paymentMethod, couponCode } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "Order must contain at least one item" });
@@ -53,6 +63,7 @@ router.post("/", authenticate, (req: AuthRequest, res) => {
     const estimatedDays = deliverySpeed === "express" ? 2 : 4;
     const estimatedDelivery = new Date(Date.now() + estimatedDays * 86400000).toISOString();
 
+    const method = (paymentMethod || "demo") as GatewayName;
     const order = store.createOrder({
       userId: req.user!.id,
       userEmail: req.user!.email,
@@ -66,13 +77,27 @@ router.post("/", authenticate, (req: AuthRequest, res) => {
       couponCode,
       couponDiscount,
       total,
-      paymentMethod: paymentMethod || "demo",
-      paymentStatus: paymentMethod === "cod" ? "Pending" : "Paid",
+      paymentMethod: method as any,
+      paymentStatus: method === "cod" ? "Pending" : "Paid",
       orderStatus: "Ordered",
       estimatedDelivery,
     });
 
-    return res.status(201).json({ order });
+    const adapter = payments.getAdapter(method);
+    const paymentIntent = adapter.createIntent({
+      orderId: order.id,
+      amountMinor: Math.round(total * 100),
+      currency: "INR",
+      idempotencyKey: idempotencyKey || `auto-${order.id}`,
+      method,
+    });
+
+    const payload = { order, paymentIntent };
+    if (idempotencyKey) {
+      payments.setIdempotentResponse(`${req.user!.id}:${idempotencyKey}`, payload);
+    }
+
+    return res.status(201).json(payload);
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to create order" });
   }
