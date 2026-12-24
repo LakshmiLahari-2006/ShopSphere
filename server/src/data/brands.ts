@@ -168,6 +168,26 @@ export const CATEGORY_BRANDS: Record<string, string[]> = {
     "West Elm",
     "Home Centre",
   ],
+  "beauty-glam": [
+    "NYX",
+    "ColourPop",
+    "Revlon",
+    "CoverGirl",
+    "Almay",
+    "Pacifica",
+    "e.l.f.",
+    "Dior",
+  ],
+  "kids-baby": [
+    "LEGO",
+    "Scholastic",
+    "Disney",
+    "Barbie",
+    "Hot Wheels",
+    "Play-Doh",
+    "Fisher-Price",
+    "Melissa & Doug",
+  ],
 };
 
 export const ALL_BRANDS: Brand[] = Object.entries(CATEGORY_BRANDS).flatMap(([category, brands]) =>

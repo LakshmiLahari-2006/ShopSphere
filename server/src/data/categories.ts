@@ -248,4 +248,32 @@ export const CATEGORIES: Category[] = [
       { id: "sub-15-4", name: "Wall Art & Lighting Decor", slug: "lighting-decor" },
     ],
   },
+  {
+    id: "cat-16",
+    name: "Women's Beauty & Glam",
+    slug: "beauty-glam",
+    icon: "Sparkles",
+    bannerImage: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1200&q=80",
+    description: "Trending lipsticks, blush palettes, nail polishes, eyeshadows, foundations, and skincare loved by women & girls.",
+    subcategories: [
+      { id: "sub-16-1", name: "Lipsticks & Lip Gloss", slug: "lipsticks-gloss" },
+      { id: "sub-16-2", name: "Eyeshadow & Eye Makeup", slug: "eye-makeup" },
+      { id: "sub-16-3", name: "Blush, Bronzer & Glow", slug: "blush-glow" },
+      { id: "sub-16-4", name: "Foundations & Face Care", slug: "face-foundations" },
+    ],
+  },
+  {
+    id: "cat-17",
+    name: "Kids & Baby World",
+    slug: "kids-baby",
+    icon: "Baby",
+    bannerImage: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=1200&q=80",
+    description: "Fun, colorful storybooks, creative kits, playful accessories, and everyday favorites loved by kids, boys & girls.",
+    subcategories: [
+      { id: "sub-17-1", name: "Kids Storybooks & Classics", slug: "kids-books" },
+      { id: "sub-17-2", name: "Creative Play & Learning", slug: "kids-learning" },
+      { id: "sub-17-3", name: "Junior Fashion & Style", slug: "kids-style" },
+      { id: "sub-17-4", name: "Active Play & Outdoor", slug: "kids-outdoor" },
+    ],
+  },
 ];

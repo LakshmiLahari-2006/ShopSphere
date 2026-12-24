@@ -216,13 +216,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           fallbackText={product.name}
         />
 
-        {/* Live Demo Badge & Unique Image cue */}
-        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-sm text-white text-[9px] font-bold shadow">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-            Live Demo
-          </span>
-        </div>
       </Link>
 
       {/* Info */}

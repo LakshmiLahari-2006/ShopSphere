@@ -16,13 +16,10 @@ import {
   Clock,
   Sparkles,
   Info,
-  Layers,
-  Wrench,
 } from "lucide-react";
 import { Product } from "../types";
 import { productApi } from "../services/api";
 import { ProductGallery } from "../components/product/ProductGallery";
-import { getProductCraftDetails } from "../utils/productCraftDetails";
 import { VariantSelector } from "../components/product/VariantSelector";
 import { RatingStars } from "../components/common/RatingStars";
 import { PriceTag } from "../components/common/PriceTag";
@@ -511,91 +508,6 @@ export const ProductDetailPage: React.FC = () => {
           {product.description}
         </p>
       </div>
-
-      {/* Structure, Materials & How It Is Made Section */}
-      {(() => {
-        const craft = getProductCraftDetails(product);
-        return (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-subtle my-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-indigo-600" />
-                  <span>Structure, Materials &amp; How It Is Made</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">{craft.origin}</p>
-              </div>
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-                {craft.qualityStandard}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Left: Layered Structure */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-indigo-600" />
-                  Internal Structure &amp; Layers
-                </h4>
-                <div className="space-y-2.5">
-                  {craft.structureLayers.map((layer, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3"
-                    >
-                      <span
-                        className={`w-8 h-8 rounded-xl ${layer.color} text-white font-black text-xs flex items-center justify-center shrink-0`}
-                      >
-                        L{idx + 1}
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">{layer.name}</p>
-                        <p className="text-[11px] font-semibold text-indigo-700">{layer.material}</p>
-                        <p className="text-[11px] text-slate-500">{layer.purpose}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right: How It Is Made Timeline */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <Wrench className="w-4 h-4 text-emerald-600" />
-                  How It Is Made ({craft.howItsMade.length} Stages)
-                </h4>
-                <div className="space-y-2.5">
-                  {craft.howItsMade.map((st) => (
-                    <div
-                      key={st.step}
-                      className="p-3 rounded-2xl bg-emerald-50/40 border border-emerald-100 flex items-start gap-3"
-                    >
-                      <span className="w-7 h-7 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0">
-                        {st.step}
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">{st.title}</p>
-                        <p className="text-[11px] text-slate-600 leading-snug">{st.detail}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span className="font-bold text-slate-800 block mb-0.5">Materials Summary</span>
-                <span className="text-slate-600">{craft.materialsSummary}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span className="font-bold text-slate-800 block mb-0.5">Care &amp; Maintenance</span>
-                <span className="text-slate-600">{craft.careInstructions}</span>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
       {/* Frequently Bought Together Bundle Widget */}
       {relatedProducts.length > 0 && (
