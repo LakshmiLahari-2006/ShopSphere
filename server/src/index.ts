@@ -10,14 +10,16 @@ import couponRoutes from "./routes/coupons.js";
 import adminRoutes from "./routes/admin.js";
 import paymentRoutes from "./routes/payments.js";
 import { DataStore } from "./services/store.js";
+import { connectMongo, getMongoStatus } from "./database/mongo.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Initialize data store
+// Initialize data store & optional MongoDB connection
 const store = DataStore.getInstance();
+void connectMongo();
 
 // Middlewares
 app.use(cors({
@@ -36,6 +38,7 @@ app.get("/api/health", (req, res) => {
     version: "1.0.0",
     time: new Date().toISOString(),
     totalProducts: store.getProducts({}).total,
+    database: getMongoStatus(),
   });
 });
 

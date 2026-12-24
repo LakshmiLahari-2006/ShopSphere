@@ -80,8 +80,10 @@ Brands are strictly curated and appropriate for each department:
 | :--- | :--- |
 | **TypeScript / React 18** | Main storefront UI (`client/`), state stores (Zustand), Express API (`server/`), Payment Orchestrator |
 | **JavaScript (ES2022)** | Serverless entrypoint (`api/index.js`), catalog/media audit scripts, standalone single-file store (`standalone-store.html`) |
-| **Python 3.14 (stdlib)** | Analytics, SQL search, SHA-256 uniqueness audit & similarity recommendation microservice (`services/python-analytics/app.py`) |
+| **Python 3.14 (stdlib)** | Analytics, SQL search, SHA-256 uniqueness audit & similarity recommendation API (`services/python-analytics/app.py`) |
+| **MongoDB / Mongoose** | Production document database layer (`server/src/database/mongo.ts`, `mongoModels.ts`, `npm run seed:mongo`) with graceful fallback |
 | **SQL (PostgreSQL / SQLite)** | Normalized relational schema with `UNIQUE` media & slug constraints (`database/schema.sql`) |
+| **Docker Compose** | One-command local infra (`docker-compose.yml`: MongoDB 7 + PostgreSQL 16 + Redis 7) |
 | **HTML5 / CSS3 / Tailwind** | Responsive mobile-first UI, Quick Bag drawer, and standalone zero-build storefront |
 
 Run the Python + SQLite microservice locally (zero `pip install` required):
