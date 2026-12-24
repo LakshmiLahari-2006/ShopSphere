@@ -32,3 +32,6 @@ yarn-error.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Generated local SQLite DB (rebuild via npm run sync:sqlite)
+services/python-analytics/*.db

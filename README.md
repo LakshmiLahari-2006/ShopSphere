@@ -74,7 +74,21 @@ Brands are strictly curated and appropriate for each department:
 
 ---
 
-## 🛠️ Technology Stack
+## 🛠️ Polyglot Technology Stack
+
+| Language / Tech | Component |
+| :--- | :--- |
+| **TypeScript / React 18** | Main storefront UI (`client/`), state stores (Zustand), Express API (`server/`), Payment Orchestrator |
+| **JavaScript (ES2022)** | Serverless entrypoint (`api/index.js`), catalog/media audit scripts, standalone single-file store (`standalone-store.html`) |
+| **Python 3.14 (stdlib)** | Analytics, SQL search, SHA-256 uniqueness audit & similarity recommendation microservice (`services/python-analytics/app.py`) |
+| **SQL (PostgreSQL / SQLite)** | Normalized relational schema with `UNIQUE` media & slug constraints (`database/schema.sql`) |
+| **HTML5 / CSS3 / Tailwind** | Responsive mobile-first UI, Quick Bag drawer, and standalone zero-build storefront |
+
+Run the Python + SQLite microservice locally (zero `pip install` required):
+```bash
+npm run sync:sqlite   # Builds shopsphere.db with 1,422 products & 1,819 unique media rows
+npm run dev:python    # Starts http://127.0.0.1:8000 (/health, /api/py/analytics, /api/py/recommendations, /api/py/search, /api/py/audit)
+```
 
 * **Frontend:** React 18, Vite, TypeScript, Tailwind CSS, Zustand, Lucide React, React Router v6
 * **Backend:** Node.js, Express, TypeScript, Vercel Serverless Architecture
