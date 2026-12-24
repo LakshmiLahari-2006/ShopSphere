@@ -237,9 +237,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {product.name}
         </Link>
 
-        {/* Rating */}
-        <div className="mb-2.5">
-          <RatingStars rating={product.rating} reviewsCount={product.reviewsCount} size="sm" />
+        {/* Compact Rating Pill (Modern marketplace clarity) */}
+        <div className="mb-2 flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold">
+            {product.rating.toFixed(1)} ★
+          </span>
+          <span className="text-[11px] text-slate-400 font-medium">
+            ({product.reviewsCount.toLocaleString("en-IN")})
+          </span>
         </div>
 
         {/* Pricing */}

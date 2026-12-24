@@ -206,7 +206,7 @@ export const HomePage: React.FC<HomePageProps> = ({ categories }) => {
               Shop by Category
             </h2>
             <p className="text-xs sm:text-sm text-slate-500">
-              Explore thousands of products across our 11 curated marketplace departments
+              Explore 1,400+ unique products across our {categories.length || 17} curated departments
             </p>
           </div>
           <Link
