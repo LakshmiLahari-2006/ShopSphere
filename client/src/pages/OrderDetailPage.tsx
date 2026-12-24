@@ -272,18 +272,27 @@ export const OrderDetailPage: React.FC = () => {
                   className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 last:border-b-0 last:pb-0"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 bg-slate-50 rounded-xl overflow-hidden border border-slate-100 flex-shrink-0 flex items-center justify-center">
+                    <Link
+                      to={`/product/${item.productId}`}
+                      className="w-16 h-16 bg-slate-50 rounded-xl overflow-hidden border border-slate-100 hover:border-indigo-400 flex-shrink-0 flex items-center justify-center transition-colors"
+                      title={`View ${item.name}`}
+                    >
                       <ImageWithFallback
                         src={item.image}
                         alt={item.name}
                         productName={item.name}
                         fit="contain"
-                        className="w-full h-full p-1"
+                        className="w-full h-full p-1 hover:scale-105 transition-transform"
                       />
-                    </div>
+                    </Link>
 
                     <div>
-                      <h4 className="text-sm font-bold text-slate-800 line-clamp-1">{item.name}</h4>
+                      <Link
+                        to={`/product/${item.productId}`}
+                        className="text-sm font-bold text-slate-800 hover:text-indigo-600 line-clamp-1 transition-colors"
+                      >
+                        {item.name}
+                      </Link>
                       <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
                         <span>Qty: {item.quantity}</span>
                         <span>•</span>

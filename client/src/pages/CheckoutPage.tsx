@@ -301,7 +301,11 @@ export const CheckoutPage: React.FC = () => {
                     key={`${item.productId}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
                     className="flex items-center gap-3 text-xs"
                   >
-                    <div className="w-12 h-12 bg-slate-50 rounded-lg overflow-hidden border border-slate-100 flex-shrink-0">
+                    <Link
+                      to={`/product/${item.product.slug || item.productId}`}
+                      className="w-12 h-12 bg-slate-50 rounded-lg overflow-hidden border border-slate-100 hover:border-indigo-400 flex-shrink-0 block transition-colors"
+                      title={`View ${item.product.name}`}
+                    >
                       <ImageWithFallback
                         src={item.product.thumbnail || item.product.images[0]}
                         alt={item.product.name}
@@ -311,9 +315,14 @@ export const CheckoutPage: React.FC = () => {
                         fit="contain"
                         className="w-full h-full p-1"
                       />
-                    </div>
+                    </Link>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-800 truncate">{item.product.name}</p>
+                      <Link
+                        to={`/product/${item.product.slug || item.productId}`}
+                        className="font-semibold text-slate-800 hover:text-indigo-600 truncate block transition-colors"
+                      >
+                        {item.product.name}
+                      </Link>
                       <p className="text-slate-500 text-[11px]">
                         Qty: {item.quantity}
                         {item.selectedColor && ` • ${item.selectedColor}`}

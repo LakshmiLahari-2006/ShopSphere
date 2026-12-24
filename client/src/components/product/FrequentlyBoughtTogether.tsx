@@ -1,10 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Plus, Check, ShoppingCart } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Plus, Check, ShoppingCart, ExternalLink } from "lucide-react";
 import { Product } from "../../types";
 import { ImageWithFallback } from "../common/ImageWithFallback";
 import { useCartStore } from "../../store/cartStore";
-import { useAuthStore } from "../../store/authStore";
 
 interface FrequentlyBoughtTogetherProps {
   mainProduct: Product;
@@ -15,8 +14,6 @@ export const FrequentlyBoughtTogether: React.FC<FrequentlyBoughtTogetherProps> =
   mainProduct,
   companionProduct,
 }) => {
-  const navigate = useNavigate();
-  const user = useAuthStore((s) => s.user);
   const addItem = useCartStore((s) => s.addItem);
   const [includeCompanion, setIncludeCompanion] = useState(true);
   const [isAdded, setIsAdded] = useState(false);
@@ -35,13 +32,12 @@ export const FrequentlyBoughtTogether: React.FC<FrequentlyBoughtTogetherProps> =
     setTimeout(() => setIsAdded(false), 2000);
   };
 
-  const formatINR = (val: number) => {
-    return new Intl.NumberFormat("en-IN", {
+  const formatINR = (val: number) =>
+    new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
       maximumFractionDigits: 0,
     }).format(val);
-  };
 
   return (
     <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 shadow-subtle my-8">
@@ -53,9 +49,13 @@ export const FrequentlyBoughtTogether: React.FC<FrequentlyBoughtTogetherProps> =
       </h3>
 
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        {/* Images with plus sign */}
+        {/* Clickable Product Thumbnails */}
         <div className="flex items-center gap-3">
-          <div className="w-24 h-24 rounded-xl bg-white border border-slate-200 p-2 overflow-hidden shadow-sm shrink-0">
+          <Link
+            to={`/product/${mainProduct.slug}`}
+            className="group w-24 h-24 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 p-2 overflow-hidden shadow-sm hover:shadow-md shrink-0 block transition-all"
+            title={`Open ${mainProduct.name}`}
+          >
             <ImageWithFallback
               src={mainProduct.thumbnail || mainProduct.images[0]}
               alt={mainProduct.name}
@@ -63,19 +63,23 @@ export const FrequentlyBoughtTogether: React.FC<FrequentlyBoughtTogetherProps> =
               subcategory={mainProduct.subcategory}
               productName={mainProduct.name}
               fit="contain"
-              className="w-full h-full"
+              className="w-full h-full group-hover:scale-105 transition-transform"
               fallbackText={mainProduct.name}
             />
-          </div>
+          </Link>
 
           <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold shrink-0">
             <Plus className="w-4 h-4" />
           </div>
 
-          <div
-            className={`w-24 h-24 rounded-xl bg-white border p-2 overflow-hidden shadow-sm shrink-0 transition-opacity ${
-              includeCompanion ? "border-slate-200 opacity-100" : "border-dashed border-slate-300 opacity-40"
+          <Link
+            to={`/product/${companionProduct.slug}`}
+            className={`group w-24 h-24 rounded-xl bg-white border p-2 overflow-hidden shadow-sm hover:shadow-md shrink-0 block transition-all ${
+              includeCompanion
+                ? "border-slate-200 hover:border-indigo-400 opacity-100"
+                : "border-dashed border-slate-300 opacity-45 hover:opacity-80"
             }`}
+            title={`Open ${companionProduct.name}`}
           >
             <ImageWithFallback
               src={companionProduct.thumbnail || companionProduct.images[0]}
@@ -84,37 +88,47 @@ export const FrequentlyBoughtTogether: React.FC<FrequentlyBoughtTogetherProps> =
               subcategory={companionProduct.subcategory}
               productName={companionProduct.name}
               fit="contain"
-              className="w-full h-full"
+              className="w-full h-full group-hover:scale-105 transition-transform"
               fallbackText={companionProduct.name}
             />
-          </div>
+          </Link>
         </div>
 
-        {/* Checkboxes for selection */}
-        <div className="flex-1 space-y-2 text-xs">
-          <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+        {/* Checkboxes & Clickable Product Links */}
+        <div className="flex-1 space-y-2.5 text-xs">
+          <div className="flex items-center gap-2 font-medium text-slate-800">
             <input
               type="checkbox"
               checked={true}
               disabled={true}
-              className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-not-allowed"
+              className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-not-allowed shrink-0"
             />
-            <span className="line-clamp-1">
+            <Link
+              to={`/product/${mainProduct.slug}`}
+              className="line-clamp-1 hover:text-indigo-600 transition-colors"
+            >
               <b>This item:</b> {mainProduct.name} (<b>{formatINR(mainProduct.price)}</b>)
-            </span>
-          </label>
+            </Link>
+          </div>
 
-          <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+          <div className="flex items-center gap-2 font-medium text-slate-800">
             <input
               type="checkbox"
               checked={includeCompanion}
               onChange={(e) => setIncludeCompanion(e.target.checked)}
-              className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+              className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer shrink-0"
+              aria-label={`Include ${companionProduct.name}`}
             />
-            <span className="line-clamp-1">
-              {companionProduct.name} (<b>{formatINR(companionProduct.price)}</b>)
-            </span>
-          </label>
+            <Link
+              to={`/product/${companionProduct.slug}`}
+              className="line-clamp-1 hover:text-indigo-600 transition-colors inline-flex items-center gap-1"
+            >
+              <span>
+                {companionProduct.name} (<b>{formatINR(companionProduct.price)}</b>)
+              </span>
+              <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
+            </Link>
+          </div>
         </div>
 
         {/* Price & Action Button */}
